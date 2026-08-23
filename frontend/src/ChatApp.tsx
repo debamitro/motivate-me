@@ -45,8 +45,16 @@ const ChatApp: React.FC = () => {
 
 useEffect(() => {
     // Initialize Socket.IO connection
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-    const socket = io(backendUrl);
+    // Use proxy URL for development, direct URL for production
+    const backendUrl = import.meta.env.VITE_API_URL || window.location.origin;
+    const socket = io(backendUrl, {
+      transports: ['websocket', 'polling'],
+      withCredentials: true,
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+      timeout: 10000
+    });
     socketRef.current = socket;
     socket.on('connect', () => {
       setIsConnected(true);
@@ -75,6 +83,15 @@ useEffect(() => {
       }
       
       scrollToBottom();
+    });
+
+    socket.on('connect_error', (error) => {
+      console.error('Socket connection error:', error);
+      setIsConnected(false);
+    });
+
+    socket.on('error', (error) => {
+      console.error('Socket error:', error);
     });
 
     return () => {
