@@ -39,6 +39,16 @@
   font-size: 0.875rem;
 }
 
+.connection-warning {
+  background: rgba(255, 68, 68, 0.2);
+  border: 1px solid rgba(255, 68, 68, 0.5);
+  color: #ff4444;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  animation: pulse 2s infinite;
+}
+
 .status-indicator {
   width: 8px;
   height: 8px;
@@ -77,86 +87,152 @@
   transform: translateY(-2px);
 }
 
-/* Image Upload Panel */
-.image-upload-panel {
-  background: rgba(0, 0, 0, 0.3);
+/* About Panel */
+.about-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
   backdrop-filter: blur(10px);
-  padding: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2rem;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
-.upload-content {
-  max-width: 600px;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.about-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.about-panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.about-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.about-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.about-content {
+  max-width: 800px;
   margin: 0 auto;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 2rem;
+  color: #fff;
 }
 
-.file-input {
+.about-content h2 {
+  margin-top: 0;
+  color: #667eea;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.about-section {
+  margin-bottom: 2rem;
+}
+
+.about-section:last-child {
   margin-bottom: 1rem;
 }
 
-.image-preview {
+.about-section h3 {
+  color: #764ba2;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
   align-items: center;
+  gap: 0.5rem;
 }
 
-.preview-image {
-  max-width: 100%;
-  max-height: 300px;
-  border-radius: 8px;
-  object-fit: contain;
+.about-section p {
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1rem;
 }
 
-.image-caption-input {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font-size: 1rem;
-}
-
-.image-caption-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.upload-actions {
-  display: flex;
+.tech-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
+  margin-top: 1rem;
 }
 
-.send-image-btn {
-  flex: 1;
+.tech-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.tech-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.tech-icon {
+  font-size: 1.5rem;
+}
+
+.how-to-use {
+  padding-left: 1.5rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.how-to-use li {
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.close-about-btn {
+  display: block;
+  width: 100%;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   color: #fff;
-  padding: 0.75rem 1.5rem;
+  padding: 1rem;
   border-radius: 8px;
   cursor: pointer;
   font-size: 1rem;
   font-weight: 600;
-  transition: transform 0.2s;
-}
-
-.send-image-btn:hover {
-  transform: translateY(-2px);
-}
-
-.cancel-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1rem;
   transition: all 0.3s ease;
 }
 
-.cancel-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+.close-about-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 /* Messages Container */
@@ -553,5 +629,17 @@
   .action-button {
     padding: 0.4rem 0.8rem;
     font-size: 1rem;
+  }
+
+  .about-content {
+    padding: 1.5rem;
+  }
+
+  .about-content h2 {
+    font-size: 1.5rem;
+  }
+
+  .tech-stack {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   }
 }

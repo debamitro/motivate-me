@@ -9,22 +9,35 @@ dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
+
+// Increase server timeout and connection limits
+server.timeout = 300000; // 5 minutes
+server.keepAliveTimeout = 65000; // 65 seconds
+
 const io = new SocketIOServer(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: process.env.FRONTEND_URL || ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"]
-  }
+  },
+  pingTimeout: 60000,
+  pingInterval: 25000,
+  maxHttpBufferSize: 1e8, // 100 MB
+  transports: ['websocket', 'polling'],
+  allowEIO3: true
 });
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  origin: process.env.FRONTEND_URL || ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"],
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
-app.use(express.json());
+
+// Increase JSON payload limit
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static('public'));
 let openai: OpenAI | null = null;
 if (process.env.OPENAI_API_KEY) {
@@ -428,6 +441,11 @@ io.on('connection', (socket) => {
     try {
       const { message } = data;
       
+      if (!message || typeof message !== 'string') {
+        socket.emit('error', { message: 'Invalid message format' });
+        return;
+      }
+      
       const userMessage: Message = {
         id: generateId(),
         type: 'text',
@@ -499,8 +517,12 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
+  socket.on('disconnect', (reason) => {
+    console.log('Client disconnected:', socket.id, 'Reason:', reason);
+  });
+
+  socket.on('error', (error) => {
+    console.error('Socket error for client', socket.id, ':', error);
   });
 });
 
