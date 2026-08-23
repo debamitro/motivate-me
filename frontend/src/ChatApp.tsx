@@ -43,11 +43,11 @@ const ChatApp: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
     // Initialize Socket.IO connection
-    const socket = io('http://localhost:3001');
+    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+    const socket = io(backendUrl);
     socketRef.current = socket;
-
     socket.on('connect', () => {
       setIsConnected(true);
       console.log('Connected to server');
