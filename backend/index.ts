@@ -280,7 +280,6 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       };
       
       chatHistory.push(gameMessage);
-      io.emit('new-message', gameMessage);
       
       return res.json(gameMessage);
     }
@@ -297,7 +296,8 @@ app.post('/api/chat', async (req: Request, res: Response) => {
     };
 
     chatHistory.push(aiMessage);
-    io.emit('new-message', aiMessage);
+
+    res.json(aiMessage);
 
     res.json(aiMessage);
   } catch (error) {
@@ -371,7 +371,6 @@ app.post('/api/game/submit', (req: Request, res: Response) => {
     };
 
     chatHistory.push(gameResponse);
-    io.emit('new-message', gameResponse);
 
     res.json(gameResponse);
   } catch (error) {
@@ -398,8 +397,7 @@ app.post('/api/image', (req: Request, res: Response) => {
     };
 
     chatHistory.push(imageMessage);
-    io.emit('new-message', imageMessage);
-
+    
     // Generate AI response about the image
     generateAIResponse(`I shared an image: ${caption || 'no caption'}`).then(response => {
       const aiResponse: Message = {
@@ -410,7 +408,6 @@ app.post('/api/image', (req: Request, res: Response) => {
         timestamp: Date.now()
       };
       chatHistory.push(aiResponse);
-      io.emit('new-message', aiResponse);
     });
 
     res.json(imageMessage);
@@ -440,7 +437,8 @@ io.on('connection', (socket) => {
       };
 
       chatHistory.push(userMessage);
-      io.emit('new-message', userMessage);
+      // Send to all clients except sender (to avoid duplication)
+      socket.broadcast.emit('new-message', userMessage);
 
       // Check for game requests
       const gameAnalysis = analyzeMessageForGames(message);
@@ -478,7 +476,8 @@ io.on('connection', (socket) => {
         };
 
         chatHistory.push(gameMessage);
-        io.emit('new-message', gameMessage);
+        // Send to all clients except sender (to avoid duplication)
+        socket.broadcast.emit('new-message', gameMessage);
       } else {
         // Regular AI response
         const aiResponse = await generateAIResponse(message);
@@ -491,6 +490,7 @@ io.on('connection', (socket) => {
         };
 
         chatHistory.push(aiMessage);
+        // Send to all clients including sender (since this is the AI response)
         io.emit('new-message', aiMessage);
       }
     } catch (error) {
